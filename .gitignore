@@ -1,0 +1,12 @@
+# 构建产物
+bin/
+obj/
+publish/
+
+# IDE / 用户配置
+.vs/
+*.user
+*.suo
+
+# 临时文件
+*.log

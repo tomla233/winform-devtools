@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>winform-devtools</AssemblyName>
+    <RootNamespace>DevTools</RootNamespace>
+    <Product>winform-devtools</Product>
+    <AssemblyTitle>winform-devtools</AssemblyTitle>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <DebugType>none</DebugType>
+    <!-- 10MB 级 JSON 的 JToken 内存开销较大，固定以 64 位进程运行。 -->
+    <Prefer32Bit>false</Prefer32Bit>
+    <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+    <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <!-- 仅编译期引用，运行时从嵌入资源加载，保证发布为单个 exe -->
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <NewtonsoftJsonAssembly>$(NuGetPackageRoot)newtonsoft.json\13.0.3\lib\net45\Newtonsoft.Json.dll</NewtonsoftJsonAssembly>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="app.ico" LogicalName="DevTools.app.ico" />
+    <!-- 将 Newtonsoft.Json.dll 嵌入程序集，由 EmbeddedAssemblyResolver 在运行时加载 -->
+    <EmbeddedResource Include="$(NewtonsoftJsonAssembly)"
+                      LogicalName="devTools.Newtonsoft.Json.dll"
+                      Condition="Exists('$(NewtonsoftJsonAssembly)')" />
+  </ItemGroup>
+
+</Project>
