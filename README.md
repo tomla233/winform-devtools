@@ -6,7 +6,7 @@ WinForms 桌面工具集（.NET Framework 4.8，单 exe 运行，无需安装运
 
 ## 工具一览
 
-左侧导航切换工具，右侧为工具内容区：
+左侧导航切换工具，右侧为工具内容区；导航栏可折叠/展开（顶部「« 收起」/「»」按钮），折叠后仅显示工具图标，点击图标即可切换工具（悬停有工具名提示）：
 
 - **号码生成器**：一行三列，身份证号码、手机号码、统一社会信用代码三个区块各占三分之一宽度，各生成 10 条随机号码，竖向排列；「重新生成」按钮位于号码列表正下方、全宽并带加粗描边。
   - 身份证：上方一行单选「年龄范围 / 出生日期」（默认年龄范围），下方一行按所选模式只显示年龄两数字框或生日两个日期选择器，始终单行；另可选性别（默认男）、省级行政区（不选则随机），号码符合 GB 11643 校验位，男奇女偶。
@@ -44,7 +44,7 @@ dotnet publish -c Release -o publish
 ## 代码结构
 
 - `MainForm.cs`：左侧工具导航（页面创建后缓存，并在窗体显示前预热布局）+ 右侧内容宿主。
-- `Tools/`：各工具页与可复用控件（`IToolPage`、`OutlineButton`、`ToastOverlay/ToastPresenter`、`NumberBlock`、`JsonTextView`、`JsonVirtualTextView`、`JsonTreeView`、`CronPresetListBox` 等）。
+- `Tools/`：各工具页与可复用控件（`IToolPage`、`ToolIcons`、`OutlineButton`、`ToastOverlay/ToastPresenter`、`NumberBlock`、`JsonTextView`、`JsonVirtualTextView`、`JsonTreeView`、`CronPresetListBox` 等）。
 - `Services/`：纯逻辑服务（号码生成、JSON 解析/格式化、Cron 解析/计算/表达式生成），无 UI 依赖。
 - `Data/`：静态码值目录（省级行政区）。
 

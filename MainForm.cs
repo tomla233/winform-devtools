@@ -10,7 +10,12 @@ namespace DevTools;
 public sealed class MainForm : Form
 {
     private const int NavWidth = 200;
+    private const int NavCollapsedWidth = 56;
     private const int NavItemHeight = 44;
+    private const int NavIconSize = 24;
+    private const int NavIconLeft = 14;
+    private const int NavTextLeft = 48;
+    private const int NavAccentWidth = 3;
 
     private static readonly Color NavBackColor = Color.FromArgb(248, 249, 251);
     private static readonly Color NavSelectedBackColor = Color.FromArgb(232, 240, 254);
@@ -20,10 +25,10 @@ public sealed class MainForm : Form
 
     private readonly List<ToolEntry> _tools = new List<ToolEntry>
     {
-        new ToolEntry("JSON 格式化", () => new JsonFormatterPage()),
-        new ToolEntry("号码生成器", () => new NumberGeneratorPage()),
-        new ToolEntry("URL 编解码", () => new UrlCodecPage()),
-        new ToolEntry("Cron 表达式", () => new CronGeneratorPage()),
+        new ToolEntry("JSON 格式化", ToolIconKind.Json, () => new JsonFormatterPage()),
+        new ToolEntry("号码生成器", ToolIconKind.Numbers, () => new NumberGeneratorPage()),
+        new ToolEntry("URL 编解码", ToolIconKind.Link, () => new UrlCodecPage()),
+        new ToolEntry("Cron 表达式", ToolIconKind.Clock, () => new CronGeneratorPage()),
     };
 
     private readonly Dictionary<string, UserControl> _pages = new Dictionary<string, UserControl>();
@@ -40,6 +45,14 @@ public sealed class MainForm : Form
     };
 
     private readonly Panel _host = new Panel { Dock = DockStyle.Fill, BackColor = Color.White };
+
+    private readonly NavToggle _btnNavToggle = new NavToggle();
+
+    private readonly ToolTip _navToolTip = new ToolTip();
+
+    private TableLayoutPanel? _root;
+    private bool _navCollapsed;
+    private int _navToolTipIndex = -1;
 
     public MainForm()
     {
@@ -60,6 +73,7 @@ public sealed class MainForm : Form
         };
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, NavWidth));
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        _root = root;
 
         root.Controls.Add(BuildNavPanel(), 0, 0);
         root.Controls.Add(_host, 1, 0);
@@ -67,6 +81,9 @@ public sealed class MainForm : Form
 
         _lstTools.DrawItem += OnNavDrawItem;
         _lstTools.SelectedIndexChanged += OnToolChanged;
+        _lstTools.MouseMove += OnNavMouseMove;
+        _btnNavToggle.Click += (_, _) => ToggleNav();
+        _navToolTip.SetToolTip(_btnNavToggle, "收起导航");
 
         if (_lstTools.Items.Count > 0)
         {
@@ -98,8 +115,54 @@ public sealed class MainForm : Form
         }
 
         nav.Controls.Add(_lstTools);
+        nav.Controls.Add(_btnNavToggle);
         nav.Controls.Add(separator);
         return nav;
+    }
+
+    /// <summary>折叠/展开左侧导航：折叠后仅显示工具图标，图标仍可点击切换工具。</summary>
+    private void ToggleNav()
+    {
+        _navCollapsed = !_navCollapsed;
+
+        if (_root is not null)
+        {
+            _root.ColumnStyles[0].Width = _navCollapsed ? NavCollapsedWidth : NavWidth;
+            _root.PerformLayout();
+        }
+
+        _btnNavToggle.Collapsed = _navCollapsed;
+        _navToolTip.SetToolTip(_btnNavToggle, _navCollapsed ? "展开导航" : "收起导航");
+
+        _navToolTipIndex = -1;
+        _navToolTip.SetToolTip(_lstTools, string.Empty);
+        _lstTools.Invalidate();
+    }
+
+    private void OnNavMouseMove(object? sender, MouseEventArgs e)
+    {
+        if (!_navCollapsed)
+        {
+            if (_navToolTipIndex >= 0)
+            {
+                _navToolTipIndex = -1;
+                _navToolTip.SetToolTip(_lstTools, string.Empty);
+            }
+
+            return;
+        }
+
+        var index = _lstTools.IndexFromPoint(e.Location);
+        if (index == _navToolTipIndex)
+        {
+            return;
+        }
+
+        _navToolTipIndex = index;
+        var title = index >= 0 && index < _lstTools.Items.Count
+            ? ((ToolEntry)_lstTools.Items[index]!).Title
+            : string.Empty;
+        _navToolTip.SetToolTip(_lstTools, title);
     }
 
     private void OnNavDrawItem(object? sender, DrawItemEventArgs e)
@@ -120,10 +183,32 @@ public sealed class MainForm : Form
         if (selected)
         {
             using var accent = new SolidBrush(NavSelectedTextColor);
-            e.Graphics.FillRectangle(accent, new Rectangle(e.Bounds.Left, e.Bounds.Top + 8, 3, e.Bounds.Height - 16));
+            e.Graphics.FillRectangle(
+                accent,
+                new Rectangle(e.Bounds.Left, e.Bounds.Top + 8, NavAccentWidth, e.Bounds.Height - 16));
         }
 
-        var textBounds = new Rectangle(e.Bounds.Left + 20, e.Bounds.Top, e.Bounds.Width - 26, e.Bounds.Height);
+        var iconLeft = _navCollapsed
+            ? e.Bounds.Left + (e.Bounds.Width - NavIconSize) / 2
+            : e.Bounds.Left + NavIconLeft;
+        var iconBounds = new Rectangle(
+            iconLeft,
+            e.Bounds.Top + (e.Bounds.Height - NavIconSize) / 2,
+            NavIconSize,
+            NavIconSize);
+
+        ToolIcons.Draw(e.Graphics, entry.IconKind, iconBounds, selected ? NavSelectedTextColor : NavTextColor);
+
+        if (_navCollapsed)
+        {
+            return;
+        }
+
+        var textBounds = new Rectangle(
+            e.Bounds.Left + NavTextLeft,
+            e.Bounds.Top,
+            e.Bounds.Width - NavTextLeft - 8,
+            e.Bounds.Height);
         TextRenderer.DrawText(
             e.Graphics,
             entry.Title,
@@ -222,13 +307,16 @@ public sealed class MainForm : Form
     /// <summary>导航项：工具名称与页面工厂（首次选中时懒加载）。</summary>
     private sealed class ToolEntry
     {
-        public ToolEntry(string title, Func<UserControl> factory)
+        public ToolEntry(string title, ToolIconKind iconKind, Func<UserControl> factory)
         {
             Title = title;
+            IconKind = iconKind;
             Factory = factory;
         }
 
         public string Title { get; }
+
+        public ToolIconKind IconKind { get; }
 
         public Func<UserControl> Factory { get; }
 
