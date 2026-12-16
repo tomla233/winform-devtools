@@ -29,6 +29,7 @@ public sealed class MainForm : Form
         new ToolEntry("号码生成器", ToolIconKind.Numbers, () => new NumberGeneratorPage()),
         new ToolEntry("URL 编解码", ToolIconKind.Link, () => new UrlCodecPage()),
         new ToolEntry("Cron 表达式", ToolIconKind.Clock, () => new CronGeneratorPage()),
+        new ToolEntry("文本对比", ToolIconKind.Diff, () => new TextDiffPage()),
     };
 
     private readonly Dictionary<string, UserControl> _pages = new Dictionary<string, UserControl>();

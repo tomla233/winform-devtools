@@ -22,6 +22,7 @@ public sealed class JsonFormatterPage : UserControl, IToolPage
     private const int ToolbarHeight = 44;
     private const int HeaderHeight = 30;
     private const int MinPanelWidth = 160;
+    private const int RightExtraWidth = 40;
 
     private static readonly Color PanelBackColor = Color.FromArgb(250, 251, 252);
 
@@ -158,7 +159,8 @@ public sealed class JsonFormatterPage : UserControl, IToolPage
 
         _split.Panel1MinSize = MinPanelWidth;
         _split.Panel2MinSize = MinPanelWidth;
-        var distance = _split.Width / 2;
+        // 右侧（格式化结果）默认比左侧（输入）宽约 20px。
+        var distance = (_split.Width - _split.SplitterWidth - RightExtraWidth) / 2;
         if (distance > _split.Panel1MinSize && distance < _split.Width - _split.Panel2MinSize)
         {
             _split.SplitterDistance = distance;

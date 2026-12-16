@@ -18,6 +18,9 @@ public enum ToolIconKind
 
     /// <summary>Cron 表达式（时钟）。</summary>
     Clock,
+
+    /// <summary>文本对比（两栏对比）。</summary>
+    Diff,
 }
 
 /// <summary>左侧导航图标绘制：统一线宽与颜色，折叠后仅靠图标区分工具。</summary>
@@ -44,6 +47,9 @@ public static class ToolIcons
                     break;
                 case ToolIconKind.Link:
                     DrawGlobe(graphics, bounds, color);
+                    break;
+                case ToolIconKind.Diff:
+                    DrawDiff(graphics, bounds, color);
                     break;
                 default:
                     DrawClock(graphics, bounds, color);
@@ -101,6 +107,34 @@ public static class ToolIcons
         var centerY = rect.Top + rect.Height / 2;
         graphics.DrawLine(pen, centerX, centerY, centerX, centerY - rect.Height * 0.28F);
         graphics.DrawLine(pen, centerX, centerY, centerX + rect.Width * 0.24F, centerY);
+    }
+
+    private static void DrawDiff(Graphics graphics, Rectangle bounds, Color color)
+    {
+        var rect = Inset(bounds);
+        const int paneGap = 3;
+        var paneWidth = (rect.Width - paneGap) / 2;
+        using var pen = new Pen(color, StrokeWidth)
+        {
+            StartCap = LineCap.Round,
+            EndCap = LineCap.Round,
+        };
+
+        // 左右两栏各画三条横线，长度不同表示两侧内容存在差异。
+        var leftPane = new Rectangle(rect.Left, rect.Top, paneWidth, rect.Height);
+        var rightPane = new Rectangle(rect.Right - paneWidth, rect.Top, paneWidth, rect.Height);
+        DrawPaneLines(graphics, pen, leftPane, new[] { 1.0F, 0.6F, 0.85F });
+        DrawPaneLines(graphics, pen, rightPane, new[] { 1.0F, 1.0F, 0.55F });
+    }
+
+    private static void DrawPaneLines(Graphics graphics, Pen pen, Rectangle pane, float[] ratios)
+    {
+        for (var i = 0; i < ratios.Length; i++)
+        {
+            var y = pane.Top + (pane.Height - 1) * (i + 1) / (ratios.Length + 1);
+            var right = pane.Left + (int)(pane.Width * ratios[i]);
+            graphics.DrawLine(pen, pane.Left, y, right, y);
+        }
     }
 
     private static Rectangle Inset(Rectangle bounds) =>

@@ -12,6 +12,7 @@ internal static class EmbeddedAssemblyResolver
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["Newtonsoft.Json"] = "devTools.Newtonsoft.Json.dll",
+            ["DiffPlex"] = "devTools.DiffPlex.dll",
         };
 
     private static bool _registered;

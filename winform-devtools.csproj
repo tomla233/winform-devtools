@@ -24,10 +24,12 @@
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     <!-- 仅编译期引用，运行时从嵌入资源加载，保证发布为单个 exe -->
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" ExcludeAssets="runtime" />
+    <PackageReference Include="DiffPlex" Version="1.9.0" ExcludeAssets="runtime" />
   </ItemGroup>
 
   <PropertyGroup>
     <NewtonsoftJsonAssembly>$(NuGetPackageRoot)newtonsoft.json\13.0.3\lib\net45\Newtonsoft.Json.dll</NewtonsoftJsonAssembly>
+    <DiffPlexAssembly>$(NuGetPackageRoot)diffplex\1.9.0\lib\net45\DiffPlex.dll</DiffPlexAssembly>
   </PropertyGroup>
 
   <ItemGroup>
@@ -36,6 +38,10 @@
     <EmbeddedResource Include="$(NewtonsoftJsonAssembly)"
                       LogicalName="devTools.Newtonsoft.Json.dll"
                       Condition="Exists('$(NewtonsoftJsonAssembly)')" />
+    <!-- 将 DiffPlex.dll 嵌入程序集，由 EmbeddedAssemblyResolver 在运行时加载 -->
+    <EmbeddedResource Include="$(DiffPlexAssembly)"
+                      LogicalName="devTools.DiffPlex.dll"
+                      Condition="Exists('$(DiffPlexAssembly)')" />
   </ItemGroup>
 
 </Project>
